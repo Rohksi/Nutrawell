@@ -15,7 +15,20 @@ export function findDatabaseUrl(env: NodeJS.ProcessEnv = process.env): { name: s
   const candidates = Object.entries(env)
     .filter(([k, v]) => !!v && /^postgres(ql)?:\/\//.test(v) && !/UNPOOLED|NON_POOLING|DIRECT/i.test(k))
     .sort(([a], [b]) => Number(/DATABASE_URL$|POSTGRES_URL$/.test(b)) - Number(/DATABASE_URL$|POSTGRES_URL$/.test(a)));
-  return candidates.length ? { name: candidates[0][0], value: candidates[0][1]! } : null;
+  if (candidates.length) return { name: candidates[0][0], value: candidates[0][1]! };
+  // Neon also exposes the parts separately (PGHOST, PGUSER, ...); build a URL from them.
+  for (const prefix of ["", ...new Set(Object.keys(env).filter((k) => k.endsWith("PGHOST")).map((k) => k.slice(0, -6)))]) {
+    const host = env[`${prefix}PGHOST`], user = env[`${prefix}PGUSER`], pass = env[`${prefix}PGPASSWORD`], db = env[`${prefix}PGDATABASE`];
+    if (host && user && pass && db) {
+      return { name: `${prefix}PGHOST (+ PGUSER, PGPASSWORD, PGDATABASE)`, value: `postgres://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}/${db}?sslmode=require` };
+    }
+  }
+  return null;
+}
+
+/** Names (never values) of variables that look database-related, to help diagnose setup. */
+export function databaseLikeVariableNames(env: NodeJS.ProcessEnv = process.env): string[] {
+  return Object.keys(env).filter((k) => /DATABASE|POSTGRES|NEON|^PG|_PG/i.test(k)).sort();
 }
 
 /**
