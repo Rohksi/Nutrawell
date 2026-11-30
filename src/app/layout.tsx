@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/Header";
 
-const display = Fraunces({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-display" });
-const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body" });
+const display = localFont({ src: "./fonts/fraunces-latin.woff2", weight: "500 600", variable: "--font-display" });
+const body = localFont({ src: "./fonts/manrope-latin.woff2", weight: "400 700", variable: "--font-body" });
 
 export const metadata: Metadata = {
   title: { default: "Nutrawell · Personalised health & wellness", template: "%s · Nutrawell" },
