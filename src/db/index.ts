@@ -4,6 +4,7 @@ import postgres from "postgres";
 import * as schema from "./schema";
 import { DDL } from "./ddl";
 import { seedIfEmpty } from "./seed";
+import { connectionOptions, findDatabaseUrl } from "./url";
 
 export type DB = ReturnType<typeof drizzlePostgres<typeof schema>>;
 
@@ -12,17 +13,18 @@ const g = globalThis as unknown as { __nutrawellDb?: Holder };
 const holder: Holder = g.__nutrawellDb ?? (g.__nutrawellDb = {});
 
 async function connect(): Promise<DB> {
-  const url = process.env.DATABASE_URL;
+  const found = findDatabaseUrl();
   let db: DB;
   let exec: (sql: string) => Promise<unknown>;
 
-  if (url) {
+  if (found) {
     // Production: Neon / any Postgres. prepare:false keeps it compatible with poolers.
-    const client = postgres(url, { prepare: false, max: 5 });
+    const { url, ssl } = connectionOptions(found.value);
+    const client = postgres(url, { prepare: false, max: 5, ssl, connect_timeout: 15 });
     db = drizzlePostgres(client, { schema });
     exec = (sql) => client.unsafe(sql);
   } else if (process.env.VERCEL) {
-    throw new Error("DATABASE_URL is not set. Add a Postgres database (e.g. Neon from the Vercel Marketplace) and redeploy.");
+    throw new Error("No database connection string found. In Vercel, add a Postgres database (Storage → Neon), connect it to this project, then redeploy.");
   } else {
     // Local development: embedded Postgres (PGlite) persisted in ./.data
     const { PGlite } = await import("@electric-sql/pglite");
