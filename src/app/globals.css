@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+body { background: #F8F5EB; color: #22352B; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-white; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-50; }
+  .btn-primary { @apply btn bg-forest text-cream hover:bg-forest-600; }
+  .btn-gold { @apply btn bg-gold text-forest hover:brightness-95; }
+  .btn-ghost { @apply btn border border-line bg-white text-ink hover:bg-cream; }
+  .btn-sm { @apply px-3.5 py-1.5 text-xs; }
+  .input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-sage focus:ring-2 focus:ring-sage/20; }
+  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.14em] text-sage; }
+  .h1 { @apply font-display text-3xl font-semibold leading-tight text-forest sm:text-4xl; }
+  .h2 { @apply font-display text-xl font-semibold text-forest; }
+  .pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wider text-ink-muted; }
+  .table td { @apply border-b border-line px-3 py-2.5 align-top; }
+}
